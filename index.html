@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Baca Al-Qur'an - SMKN 1 Purwoasri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-arab { font-family: 'Amiri', serif; line-height: 2.3; }
+  </style>
+</head>
+<body class="bg-emerald-50 text-slate-800 min-h-screen">
+
+  <!-- HEADER -->
+  <header class="bg-emerald-700 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="font-bold text-lg md:text-xl">Baca Al-Qur'an Digital</h1>
+        <p class="text-xs text-emerald-100">SMKN 1 Purwoasri</p>
+      </div>
+      <div id="userBar" class="hidden flex items-center gap-3 text-sm">
+        <span id="userInfo" class="hidden sm:inline font-semibold"></span>
+        <button onclick="logout()" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-lg text-xs font-semibold">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+
+    <!-- HALAMAN LOGIN -->
+    <section id="loginSection" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-emerald-100 mt-6">
+      <h2 class="text-xl font-bold text-emerald-800 mb-1">Masuk Aplikasi</h2>
+      <p class="text-sm text-slate-500 mb-5">Gunakan NISN/NIP dan PIN yang terdaftar di sekolah.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1">NISN / NIP</label>
+          <input id="inputNisn" type="text" placeholder="Contoh: 1234567890"
+            class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">PIN</label>
+          <input id="inputPin" type="password" placeholder="Masukkan PIN"
+            class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <button id="btnLogin" onclick="handleLogin()"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Masuk
+        </button>
+        <p id="loginError" class="text-sm text-red-600 hidden"></p>
+      </div>
+    </section>
+
+    <!-- DASHBOARD UTAMA -->
+    <section id="appSection" class="hidden space-y-5">
+
+      <!-- NAVIGASI TAB -->
+      <div class="flex gap-2 border-b border-emerald-200 pb-2">
+        <button id="tabBaca" onclick="switchTab('baca')"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">
+          📖 Baca Al-Qur'an
+        </button>
+        <button id="tabRiwayat" onclick="switchTab('riwayat')"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 border border-emerald-200">
+          📊 Laporan Progres
+        </button>
+      </div>
+
+      <!-- TAB 1: BACA AL-QUR'AN -->
+      <div id="panelBaca" class="space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Surah</label>
+            <select id="selectSurah" onchange="muatSurah()"
+              class="w-full px-3 py-2 border rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">Memuat daftar surah...</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ayat Mulai</label>
+              <input id="ayatMulai" type="number" min="1" value="1" class="w-20 px-2 py-2 border rounded-lg text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ayat Selesai</label>
+              <input id="ayatSelesai" type="number" min="1" value="5" class="w-20 px-2 py-2 border rounded-lg text-sm">
+            </div>
+          </div>
+          <button id="btnSimpan" onclick="simpanProgres()"
+            class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-4 py-2 rounded-lg text-sm whitespace-nowrap">
+            ✅ Simpan Bacaan
+          </button>
+        </div>
+
+        <p id="statusSimpan" class="hidden text-sm font-semibold px-4 py-2 rounded-lg"></p>
+
+        <!-- AUDIO SURAH -->
+        <div id="audioBox" class="hidden bg-white p-3 rounded-xl border border-emerald-100 flex items-center justify-between gap-3">
+          <span class="text-xs font-semibold text-emerald-800">🔊 Audio Murattal:</span>
+          <audio id="audioPlayer" controls class="h-8 flex-1 max-w-md"></audio>
+        </div>
+
+        <!-- DAFTAR AYAT -->
+        <div id="ayatContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: LAPORAN PROGRES -->
+      <div id="panelRiwayat" class="hidden bg-white p-4 rounded-xl shadow-sm border border-emerald-100 overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="judulRiwayat" class="font-bold text-emerald-800">Riwayat Bacaan</h3>
+          <button onclick="muatRiwayat()" class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg font-semibold">
+            ↻ Refresh
+          </button>
+        </div>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-emerald-50 text-emerald-800 border-b">
+              <th class="p-2">Waktu</th>
+              <th class="p-2">Nama</th>
+              <th class="p-2">Kelas</th>
+              <th class="p-2">Surah</th>
+              <th class="p-2">Ayat</th>
+              <th class="p-2">Total</th>
+            </tr>
+          </thead>
+          <tbody id="tabelRiwayat" class="divide-y"></tbody>
+        </table>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    let currentUser = null;
+    let daftarSurah = [];
+    let currentSurahInfo = null;
+
+    function handleLogin() {
+      const nisn = document.getElementById('inputNisn').value.trim();
+      const pin = document.getElementById('inputPin').value.trim();
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
+
+      if (!nisn || !pin) {
+        errBox.textContent = 'NISN/NIP dan PIN wajib diisi.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      errBox.classList.add('hidden');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+          if (res.success) {
+            currentUser = res.user;
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('appSection').classList.remove('hidden');
+            document.getElementById('userBar').classList.remove('hidden');
+            document.getElementById('userInfo').textContent = `${currentUser.nama} (${currentUser.kelas})`;
+            document.getElementById('judulRiwayat').textContent =
+              currentUser.role.toLowerCase() === 'guru' ? 'Rekap Progres Semua Siswa (Mode Guru PAI)' : 'Riwayat Bacaan Saya';
+            muatDaftarSurah();
+          } else {
+            errBox.textContent = res.message;
+            errBox.classList.remove('hidden');
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+          errBox.textContent = 'Terjadi kesalahan: ' + err.message;
+          errBox.classList.remove('hidden');
+        })
+        .loginUser(nisn, pin);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('userBar').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('inputPin').value = '';
+    }
+
+    function switchTab(tab) {
+      const isBaca = tab === 'baca';
+      document.getElementById('panelBaca').classList.toggle('hidden', !isBaca);
+      document.getElementById('panelRiwayat').classList.toggle('hidden', isBaca);
+      document.getElementById('tabBaca').className = isBaca
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 border border-emerald-200';
+      document.getElementById('tabRiwayat').className = !isBaca
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 border border-emerald-200';
+
+      if (!isBaca) muatRiwayat();
+    }
+
+    async function muatDaftarSurah() {
+      const select = document.getElementById('selectSurah');
+      try {
+        const res = await fetch('https://equran.id/api/v2/surat');
+        const json = await res.json();
+        daftarSurah = json.data;
+        select.innerHTML = daftarSurah.map(s =>
+          `<option value="${s.nomor}">${s.nomor}. ${s.namaLatin} (${s.jumlahAyat} ayat)</option>`
+        ).join('');
+        muatSurah();
+      } catch (e) {
+        select.innerHTML = '<option value="">Gagal memuat surah</option>';
+      }
+    }
+
+    async function muatSurah() {
+      const nomor = document.getElementById('selectSurah').value;
+      const container = document.getElementById('ayatContainer');
+      if (!nomor) return;
+
+      container.innerHTML = '<p class="text-center text-sm text-slate-500 py-6">Memuat ayat...</p>';
+      try {
+        const res = await fetch(`https://equran.id/api/v2/surat/${nomor}`);
+        const json = await res.json();
+        currentSurahInfo = json.data;
+
+        document.getElementById('ayatMulai').value = 1;
+        document.getElementById('ayatSelesai').value = Math.min(5, currentSurahInfo.jumlahAyat);
+
+        // Audio murattal
+        const audioUrl = currentSurahInfo.audioFull?.['05'] || currentSurahInfo.audioFull?.['01'];
+        if (audioUrl) {
+          document.getElementById('audioPlayer').src = audioUrl;
+          document.getElementById('audioBox').classList.remove('hidden');
+        }
+
+        container.innerHTML = currentSurahInfo.ayat.map(a => `
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+            <div class="flex justify-between items-start gap-3 mb-2">
+              <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">${a.nomorAyat}</span>
+              <p class="font-arab text-2xl md:text-3xl text-right text-slate-900 flex-1" dir="rtl">${a.teksArab}</p>
+            </div>
+            <p class="text-xs italic text-emerald-700 mb-1">${a.teksLatin}</p>
+            <p class="text-sm text-slate-700">${a.teksIndonesia}</p>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = '<p class="text-center text-sm text-red-600 py-6">Gagal memuat teks Al-Qur\'an.</p>';
+      }
+    }
+
+    function simpanProgres() {
+      if (!currentUser || !currentSurahInfo) return;
+      const btn = document.getElementById('btnSimpan');
+      const statusBox = document.getElementById('statusSimpan');
+
+      const payload = {
+        nisn: currentUser.nisn,
+        nama: currentUser.nama,
+        kelas: currentUser.kelas,
+        noSurah: currentSurahInfo.nomor,
+        namaSurah: currentSurahInfo.namaLatin,
+        ayatMulai: document.getElementById('ayatMulai').value,
+        ayatSelesai: document.getElementById('ayatSelesai').value
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = '✅ Simpan Bacaan';
+          statusBox.textContent = res.message;
+          statusBox.className = res.success
+            ? 'text-sm font-semibold px-4 py-2 rounded-lg bg-emerald-100 text-emerald-800'
+            : 'text-sm font-semibold px-4 py-2 rounded-lg bg-red-100 text-red-700';
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = '✅ Simpan Bacaan';
+          statusBox.textContent = 'Error: ' + err.message;
+          statusBox.className = 'text-sm font-semibold px-4 py-2 rounded-lg bg-red-100 text-red-700';
+        })
+        .simpanBacaan(payload);
+    }
+
+    function muatRiwayat() {
+      const tbody = document.getElementById('tabelRiwayat');
+      tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">Memuat data...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(rows => {
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">Belum ada catatan bacaan.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = rows.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 whitespace-nowrap text-xs">${r.timestamp}</td>
+              <td class="p-2 font-semibold">${r.nama}</td>
+              <td class="p-2">${r.kelas}</td>
+              <td class="p-2">${r.namaSurah}</td>
+              <td class="p-2">${r.ayatMulai} - ${r.ayatSelesai}</td>
+              <td class="p-2 font-semibold text-emerald-700">${r.totalAyat} ayat</td>
+            </tr>
+          `).join('');
+        })
+        .getRiwayatBacaan(currentUser.nisn, currentUser.role);
+    }
+  </script>
+</body>
+</html>
